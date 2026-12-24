@@ -1,0 +1,34 @@
+name: phone test
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['cafe_remote.apk', 'drive.py', '.github/workflows/test.yml']
+permissions:
+  contents: write
+jobs:
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: mkdir -p shots && adb install cafe_remote.apk && python3 drive.py > shots/log.txt 2>&1; true
+      - if: always()
+        run: |
+          ls -la shots; cat shots/log.txt
+          cp -r shots /tmp/shots
+          git checkout --orphan shots && git rm -rfq . && cp /tmp/shots/* .
+          git config user.name bot && git config user.email bot@users.noreply.github.com
+          git add -A . && git commit -qm shots && git push -f origin shots

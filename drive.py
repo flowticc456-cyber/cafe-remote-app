@@ -20,7 +20,11 @@ def tap(t,last=False):
 def up(): sh('input','swipe','500','1700','500','500','400'); time.sleep(1.2)
 time.sleep(25); sh('settings','put','global','hide_error_dialogs','1')
 if any(a=='Wait' for a,_ in nodes()): tap('Wait')
-subprocess.run(['adb','uninstall','kr.cafewrite.remote']); subprocess.run(['adb','install','test.apk'])
+subprocess.run(['adb','uninstall','kr.cafewrite.remote']); subprocess.run(['adb','install','old.apk'])
+ver=lambda:(re.findall(r'versionName=(\S+)',sh('dumpsys','package','kr.cafewrite.remote')) or ['?'])[0]
+print('처음 버전',ver()); sh('appops','set','kr.cafewrite.remote','REQUEST_INSTALL_PACKAGES','allow')
+sh('am','start','-n','kr.cafewrite.remote/.MainActivity'); time.sleep(14)
+tap('업데이트') or tap('UPDATE'); time.sleep(8); tap('Update') if any(x=='Update' for x,_ in nodes()) else 0; time.sleep(12); print('업데이트 뒤 버전',ver())
 def key(k,t=1): sh('input','keyevent',str(k)); time.sleep(t)
 def back(): key(4)
 sh('am','start','-n','kr.cafewrite.remote/.MainActivity'); time.sleep(6); shot('login')

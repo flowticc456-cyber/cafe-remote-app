@@ -14,10 +14,16 @@ def tap(t,last=False):
     if not hit: print('못 찾음:',t,[a for a,_ in nodes() if a][:40]); return False
     b=hit[-1 if last else 0]; sh('input','tap',str((b[0]+b[2])//2),str((b[1]+b[3])//2)); time.sleep(1.5); return True
 def up(): sh('input','swipe','500','1700','500','500','400'); time.sleep(1.2)
+subprocess.run(['adb','uninstall','kr.cafewrite.remote']); subprocess.run(['adb','install','old.apk'])
+ver=lambda:(re.findall(r'versionName=(\S+)',sh('dumpsys','package','kr.cafewrite.remote')) or ['?'])[0]
+print('처음 깔린 버전',ver()); sh('appops','set','kr.cafewrite.remote','REQUEST_INSTALL_PACKAGES','allow')
+sh('am','start','-n','kr.cafewrite.remote/.MainActivity'); time.sleep(12); shot('update_ask')
+print('업데이트 창:',[a for a,_ in nodes() if '새 버전' in a]); tap('업데이트') or tap('UPDATE'); time.sleep(6); shot('update_system')
+tap('Update') or tap('업데이트') or tap('Install'); time.sleep(12); print('업데이트 뒤 버전',ver(),'설치한 앱:',re.findall(r'installerPackageName=(\S+)',sh('dumpsys','package','kr.cafewrite.remote'))[:1])
 sh('am','start','-n','kr.cafewrite.remote/.MainActivity'); time.sleep(5); shot('login')
 tap('로그인'); shot('login_empty')
 f=[b for a,b in nodes() if a.startswith('이름 (')]
-if f: sh('input','tap',str((f[0][0]+f[0][2])//2),str((f[0][1]+f[0][3])//2)); time.sleep(1); sh('input','text','nobody'); sh('input','keyevent','66'); sh('input','text','wrongpass99'); sh('input','keyevent','111'); time.sleep(1); tap('로그인'); time.sleep(6); shot('login_wrong')
+if f: sh('input','tap',str((f[0][0]+f[0][2])//2),str((f[0][1]+f[0][3])//2)); time.sleep(1); sh('input','text','nobody'); sh('input','keyevent','66'); sh('input','text','wrongpass99'); sh('input','keyevent','111'); time.sleep(1); tap('로그인'); time.sleep(6); shot('login_wrong'); sh('input','keyevent','4'); time.sleep(1)
 tap('예시 화면 둘러보기'); time.sleep(3); shot('main'); tap('일시정지'); shot('waiting'); time.sleep(9); shot('held'); up(); shot('main2'); up(); shot('log')
 for _ in range(3): sh('input','swipe','500','500','500','1700','300'); time.sleep(.6)
 tap('서버 설정'); time.sleep(2); shot('set1')

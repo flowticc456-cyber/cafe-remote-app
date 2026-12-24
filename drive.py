@@ -30,8 +30,8 @@ back() if not any(a=='예시 화면 둘러보기' for a,_ in nodes()) else 0
 tap('예시 화면 둘러보기'); time.sleep(2); shot('home')
 tap('일시정지'); shot('home_wait'); time.sleep(12); shot('home_held')
 tap('1호기'); shot('server'); tap('이어서 시작'); time.sleep(2); shot('server_run'); tap('정지'); shot('stop_ask'); back(); tap('기록'); shot('log'); tap('설정'); shot('menu'); up(); shot('menu2'); sh('input','swipe','500','500','500','1700','300'); time.sleep(1)
-for n,k in (('쓸 글','kinds'),('쉬는 시간','gap'),('아이디와 카페','rows'),('카페 목록','cafes'),('쿠팡 키워드','words'),('이름','name')):
-    tap(n); shot(k)
+for w,k in (('쓸 글','kinds'),('쉬는 시간','gap'),('아이디와 카페','rows'),('카페 목록','cafes'),('쿠팡 키워드','words'),('이름','name')):
+    tap(w); shot(k)
     if k=='rows': tap('sample01'); shot('rows_open')
     if k=='gap': tap('저장'); shot('gap_saved'); continue
     back()
@@ -44,4 +44,4 @@ sh('cmd','uimode','night','yes'); time.sleep(4); shot('dark_home'); tap('1호기
 sh('cmd','uimode','night','no'); sh('settings','put','system','font_scale','1.3'); time.sleep(4); shot('big_home'); tap('1호기'); shot('big_server'); tap('설정'); shot('big_menu')
 x=subprocess.run(['adb','logcat','-d','-b','crash'],capture_output=True,text=True).stdout
 print('앱 오류:',x[:3000] if 'cafewrite' in x else '없음')
-# 4
+# 5

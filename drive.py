@@ -10,10 +10,16 @@ def nodes():
         time.sleep(1)
     return [(m[1] or m[2],[int(v) for v in re.findall(r'\d+',m[3])]) for m in re.finditer(r'<node[^>]*?text="([^"]*)"[^>]*?content-desc="([^"]*)"[^>]*?bounds="([^"]*)"',x)]
 def tap(t,last=False):
+    for _ in range(3):
+        w=[b for a,b in nodes() if a=='Wait']
+        if not w: break
+        sh('input','tap',str((w[0][0]+w[0][2])//2),str((w[0][1]+w[0][3])//2)); time.sleep(3)
     hit=[b for a,b in nodes() if a==t]
     if not hit: print('못 찾음:',t,[a for a,_ in nodes() if a][:40]); return False
     b=hit[-1 if last else 0]; sh('input','tap',str((b[0]+b[2])//2),str((b[1]+b[3])//2)); time.sleep(1.5); return True
 def up(): sh('input','swipe','500','1700','500','500','400'); time.sleep(1.2)
+time.sleep(25); sh('settings','put','global','hide_error_dialogs','1')
+if any(a=='Wait' for a,_ in nodes()): tap('Wait')
 subprocess.run(['adb','uninstall','kr.cafewrite.remote']); subprocess.run(['adb','install','old.apk'])
 ver=lambda:(re.findall(r'versionName=(\S+)',sh('dumpsys','package','kr.cafewrite.remote')) or ['?'])[0]
 print('처음 깔린 버전',ver()); sh('appops','set','kr.cafewrite.remote','REQUEST_INSTALL_PACKAGES','allow')
@@ -31,3 +37,4 @@ for i in range(5): up(); shot(f'set{i+2}')
 tap('매물 추가'); time.sleep(1); shot('home'); sh('input','keyevent','4'); time.sleep(1); sh('input','keyevent','4'); time.sleep(1); shot('back')
 sh('cmd','uimode','night','yes'); time.sleep(3); shot('dark')
 print('앱 오류:',subprocess.run(['adb','logcat','-d','-b','crash'],capture_output=True,text=True).stdout[-3000:] or '없음')
+# 2

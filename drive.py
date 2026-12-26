@@ -35,4 +35,4 @@ sh('cmd','uimode','night','yes'); time.sleep(4); shot('dark_home'); tap('1호기
 sh('cmd','uimode','night','no'); sh('settings','put','system','font_scale','1.3'); time.sleep(4); shot('big_home'); tap('1호기'); shot('big_server')
 x=subprocess.run(['adb','logcat','-d','-b','crash'],capture_output=True,text=True).stdout
 print('앱 오류:',x[:3000] if 'cafewrite' in x else '없음')
-# 17b
+# 18

@@ -20,39 +20,19 @@ def tap(t,last=False):
 def up(): sh('input','swipe','500','1700','500','500','400'); time.sleep(1.2)
 time.sleep(25); sh('settings','put','global','hide_error_dialogs','1')
 if any(a=='Wait' for a,_ in nodes()): tap('Wait')
-subprocess.run(['adb','uninstall','kr.cafewrite.remote']); subprocess.run(['adb','install','test.apk'])
+subprocess.run(['adb','uninstall','kr.cafewrite.remote']); subprocess.run(['adb','install','old.apk'])
+ver=lambda:(re.findall(r'versionName=(\S+)',sh('dumpsys','package','kr.cafewrite.remote')) or ['?'])[0]
+print('처음 버전',ver()); sh('appops','set','kr.cafewrite.remote','REQUEST_INSTALL_PACKAGES','allow')
+sh('am','start','-n','kr.cafewrite.remote/.MainActivity'); time.sleep(14)
+tap('업데이트') or tap('UPDATE'); time.sleep(8); tap('Update') if any(x=='Update' for x,_ in nodes()) else 0; time.sleep(12); print('업데이트 뒤 버전',ver())
 def key(k,t=1): sh('input','keyevent',str(k)); time.sleep(t)
 def back(): key(4)
 sh('am','start','-n','kr.cafewrite.remote/.MainActivity'); time.sleep(6)
-sh('pm','grant','kr.cafewrite.remote','android.permission.POST_NOTIFICATIONS')
-import base64
-b=lambda t: base64.b64encode(t.encode()).decode()
-def feed(u,*rows):
-    r=';'.join(a+'@'+b(m) for a,m in rows)
-    subprocess.run(['adb','shell',f"am broadcast -n kr.cafewrite.remote/.TestRx --es u {u} --es r '{r}'"],capture_output=True); time.sleep(3)
-def notes():
-    x=sh('dumpsys','notification','--noredact'); x=x[:x.find('mArchive')] if 'mArchive' in x else x
-    out=[]
-    for part in x.split('NotificationRecord(')[1:]:
-        if 'pkg=kr.cafewrite.remote' in part[:200]:
-            t=re.search(r'android.title=String \((.*?)\)\n',part); y=re.search(r'android.text=String \((.*?)\)\n',part)
-            k=(t and t[1],y and y[1])
-            if k not in out: out.append(k)
-    return out
-A=('2026-12-28_18:50','순위 바뀜: 부평 전세 3위, 부평 매매 없음'); P=('2026-12-28_18:51','부평 전세 고를 때 볼 것'); Q=('2026-12-28_18:55','순위 높은 카페 고르는 법')
-B=('2026-12-28_19:50','순위: 부평 전세 2위'); C=('2026-12-28_19:50','순위 바뀜: 굴포천역 전세 1위'); D=('2026-12-28_20:50','순위 바뀜: 부평 전세 5위')
-feed('u1',A,P); print('1 처음 (0개여야 함)',notes())
-feed('u1',A,P,Q,B); print('2 새 줄 (1개)',notes())
-feed('u1',A,P,Q,B); print('3 같은 줄 다시 (그대로 1개)',notes())
-feed('u1',A,P,B,C); print('4 같은 분에 하나 더 (2개)',notes())
-feed('u2'); feed('u2',D); print('5 다른 서버, 처음엔 순위 없음 (3개)',notes())
-key(3); sh('cmd','statusbar','expand-notifications'); time.sleep(3); shot('notes')
-tap('네이버 순위가 바뀌었어요'); time.sleep(4); print('6 누른 뒤 화면',re.findall(r'(?:mCurrentFocus|ResumedActivity).*',sh('dumpsys','activity','activities'))[:1], len(notes()),'개 남음'); shot('opened')
-sh('am','start','-n','kr.cafewrite.remote/.MainActivity'); time.sleep(3)
-tap('예시 화면 둘러보기'); time.sleep(2); tap('1호기'); tap('기록'); shot('log')
-sh('cmd','uimode','night','yes'); time.sleep(4); shot('log_dark'); sh('cmd','uimode','night','no')
-sh('settings','put','system','font_scale','1.3'); time.sleep(4); shot('log_big')
+tap('예시 화면 둘러보기'); time.sleep(2); shot('home')
+tap('1호기'); shot('server'); tap('멈추기'); shot('halt'); back(); shot('halt_cancel'); tap('멈추기'); tap('일시정지 (나중에 멈춘 자리부터)'); time.sleep(13); shot('held'); tap('기록'); shot('log'); up(); shot('log2'); tap('현황'); tap('이어서 시작'); time.sleep(2); shot('run'); back()
+tap('2호기'); shot('server2'); tap('기록'); shot('log_bad'); back(); tap('내 정보'); shot('me'); tap('모든 서버 일시정지'); shot('me_ask'); back(); tap('서버')
+sh('cmd','uimode','night','yes'); time.sleep(4); shot('dark_home'); tap('1호기'); shot('dark_server'); tap('기록'); shot('dark_log'); back()
+sh('cmd','uimode','night','no'); sh('settings','put','system','font_scale','1.3'); time.sleep(4); shot('big_home'); tap('1호기'); shot('big_server')
 x=subprocess.run(['adb','logcat','-d','-b','crash'],capture_output=True,text=True).stdout
 print('앱 오류:',x[:3000] if 'cafewrite' in x else '없음')
-print(sh('logcat','-d','-s','TESTRX')[-500:])
-# 19
+# 20

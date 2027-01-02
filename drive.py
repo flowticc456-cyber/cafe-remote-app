@@ -31,27 +31,7 @@ def back(): key(4)
 def down(): sh('input','swipe','500','700','500','1900','300'); time.sleep(1)
 def typ(t): sh('input','text',t); time.sleep(1.2)
 def go(): sh('am','start','-n','kr.cafewrite.remote/.MainActivity'); time.sleep(5)
-go(); shot('login'); tap('예시 화면 둘러보기'); time.sleep(2); shot('home'); up(); shot('home2'); down()
-tap('1호기 일시정지'); shot('home_pause'); tap('모두 일시정지'); shot('ask_all'); back()
-tap('1호기'); shot('server'); up(); shot('server2'); up(); shot('server3'); down(); down(); down()
-tap('기록'); shot('srv_log'); tap('설정'); shot('srv_menu'); up(); shot('srv_menu2'); down()
-tap('아이디와 카페'); shot('rows'); tap('sample01'); shot('rows_open'); back(); tap('쉬는 시간'); shot('gap'); tap('10~20분'); shot('gap2'); back()
-tap('카페 목록'); shot('cafes'); key(4); tap('쿠팡 키워드'); e=[b for a,b in nodes() if '클렌징폼' in a]
-if e: sh('input','tap',str(e[0][2]-80),str(e[0][3]-80)); time.sleep(1); key(123); key(66); typ('test'); shot('typing'); key(4); back(); shot('dirty'); tap('나가기') or tap('취소')
-tap('쓸 글'); shot('kinds'); back(); tap('부동산 매물'); shot('homes'); back(); back(); time.sleep(1)
-tap('기록'); shot('log'); tap('못 올린 글'); shot('log_bad'); tap('전체'); e=[b for a,b in nodes() if a.startswith('제목, 아이디')]
-if e: sh('input','tap',str(e[0][0]+300),str(e[0][1]+50)); time.sleep(1); typ('sample02'); key(4); shot('log_find')
-x=[b for a,b in nodes() if 'sample02' in a and ',' in a]
-if x: sh('input','tap','600',str(x[0][1])); time.sleep(1); shot('log_more'); back()
-tap('카페 가입'); shot('join'); e=[b for a,b in nodes() if a=='카페 이름이나 주소']
-if e: sh('input','tap',str(e[0][0]+200),str(e[0][1]+50)); time.sleep(1); typ('travel'); tap('찾기'); time.sleep(7); shot('join_list')
-e=[b for a,b in nodes() if a.startswith('cafe.naver.com/sample3')]
-if e: sh('input','tap',str(e[0][0]+100),str(e[0][1]+10)); time.sleep(1)
-tap('모두 고르기'); shot('join_pick'); tap('아이디 4개로 가입하기'); shot('join_ask'); tap('가입'); time.sleep(8); shot('join_run'); time.sleep(28); up(); shot('join_done'); tap('이 카페를 카페 목록에 넣기'); time.sleep(1); tap('이 카페를 카페 목록에 넣기') if any(a=='이 카페를 카페 목록에 넣기' for a,_ in nodes()) else 0; shot('join_add'); tap('저장'); time.sleep(2)
-tap('회원') or tap('회원, 기다리는 회원 1명'); shot('people'); tap('예시 회원 2'); shot('person'); back()
-tap('내 정보'); shot('me'); up(); shot('me2'); tap('홈 화면에 위젯 놓기'); time.sleep(3); shot('pin'); tap('Add to home screen') or tap('Add automatically') or tap('ADD TO HOME SCREEN'); time.sleep(3); key(3,3); shot('widget'); go()
-tap('내 정보'); down(); tap('어둡게'); time.sleep(4); shot('dark_me0'); tap('홈'); up(); tap('부동산'); shot('dark_estate'); up(); shot('dark_estate2'); back(); tap('카페 가입'); shot('dark_join'); tap('기록'); shot('dark_log'); tap('내 정보'); shot('dark_me'); tap('폰과 같이'); time.sleep(3)
-sh('settings','put','system','font_scale','1.3'); time.sleep(5); shot('big_home'); tap('1호기'); shot('big_server'); back(); tap('카페 가입'); shot('big_join')
+go(); tap('예시 화면 둘러보기'); sh('settings','put','system','font_scale','1.3'); time.sleep(5); shot('big_home'); up(); shot('big_home2'); tap('부동산'); shot('big_server'); up(); shot('big_server2'); tap('설정') or (down(),tap('설정')); shot('big_menu')
 sh('settings','put','system','font_scale','1.0')
 # ── 가짜 서버로 실제 통신 경로 시험 (시험용 앱이 있을 때만) ──
 import os,json,threading,datetime
@@ -92,11 +72,8 @@ if os.path.exists('mock.apk'):
         e=[b for a,b in nodes() if a==t]
         if e: sh('input','tap',str(e[0][0]+200),str((e[0][1]+e[0][3])//2)); time.sleep(1); typ(w)
         else: print('칸 없음',t)
-    field('이름','boss'); field('비밀번호','password1'); key(4); tap('로그인'); time.sleep(8); shot('m_home'); up(); shot('m_home2'); tap('2호기 일시정지'); time.sleep(5); tap('2호기 이어서 시작'); time.sleep(5); down()
-    tap('1호기 오늘 못 올린 글 1개'); shot('m_bad'); back(); tap('카페 가입'); field('카페 이름이나 주소','bupyeong'); tap('찾기'); time.sleep(7); tap('부평 부동산 이야기'); tap('모두 고르기'); tap('아이디 2개로 가입하기'); shot('m_ask'); tap('가입'); time.sleep(3)
-    key(3); go(); tap('홈'); tap('카페 가입'); shot('m_back'); time.sleep(12); up(); shot('m_done'); tap('이 카페를 카페 목록에 넣기'); time.sleep(4); tap('이 카페를 카페 목록에 넣기') if any(a=='이 카페를 카페 목록에 넣기' for a,_ in nodes()) else 0; shot('m_add'); tap('저장'); time.sleep(3)
-    tap('홈') ; down(); tap('1호기'); shot('m_server'); up(); up(); shot('m_server2'); tap('정지'); shot('m_stop'); tap('정지',True); time.sleep(6); shot('m_stopped'); back()
-    key(3,3); shot('widget2'); print('서버가 받은 명령:'); [print('  ',json.dumps(x,ensure_ascii=False)) for x in got]
+    field('이름','boss'); field('비밀번호','password1'); key(4); tap('로그인'); time.sleep(8); shot('m_home'); up(); shot('m_home2'); tap('내 정보'); up(); tap('홈 화면에 위젯 놓기'); time.sleep(3); tap('Add to home screen'); time.sleep(8)
+    key(3,3); shot('widget2'); sh('cmd','uimode','night','yes'); go(); time.sleep(65); key(3,3); shot('widget_dark'); sh('cmd','uimode','night','no'); print('서버가 받은 명령:'); [print('  ',json.dumps(x,ensure_ascii=False)) for x in got]
     sh('am','force-stop','kr.cafewrite.remote')
 x=subprocess.run(['adb','logcat','-d','-b','crash'],capture_output=True,text=True).stdout
 print('앱 오류:',x[:3000] if 'cafewrite' in x else '없음')
